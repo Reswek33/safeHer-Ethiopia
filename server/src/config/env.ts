@@ -27,18 +27,22 @@ const origins = z
         }
       }),
     { message: "CORS_ORIGINS must be a comma-separated list of http(s) origins" },
-  );
+  )
+  .transform((list) => list.map((item) => new URL(item).origin));
 
 const envSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-    HOST: z.string().min(1).default("127.0.0.1"),
+    HOST: z
+      .string()
+      .min(1)
+      .default(process.env["RENDER"] ? "0.0.0.0" : "127.0.0.1"),
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     DATABASE_URL: z
       .string()
       .regex(/^postgres(ql)?:\/\//, "DATABASE_URL must be a PostgreSQL connection string"),
     CORS_ORIGINS: origins,
-    TRUST_PROXY: booleanFlag("false"),
+    TRUST_PROXY: booleanFlag(process.env["RENDER"] ? "true" : "false"),
     LOG_LEVEL: z
       .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
       .default("info"),
