@@ -17,6 +17,16 @@ export default defineConfig(({ command, mode }) => {
     server: {
       port: 8081,
     },
+    ...(command === "build"
+      ? {
+          oxc: {
+            jsx: {
+              runtime: "automatic" as const,
+              development: false,
+            },
+          },
+        }
+      : {}),
     resolve: {
       alias: {
         "@": resolve(process.cwd(), "src"),
