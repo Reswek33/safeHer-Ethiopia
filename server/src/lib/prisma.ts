@@ -16,7 +16,7 @@ function isTransientDbError(error: unknown): boolean {
   const code = "code" in error ? (error as { code?: unknown }).code : undefined;
   if (code === "P1001" || code === "P1017" || code === "P2024") return true;
   const message = "message" in error ? String((error as { message?: unknown }).message) : "";
-  return /Server has closed the connection|Can't reach database server|ECONNRESET|ETIMEDOUT/i.test(
+  return /Server has closed the connection|Can't reach database server|terminating connection due to administrator command|E57P01|ECONNRESET|ETIMEDOUT/i.test(
     message,
   );
 }
