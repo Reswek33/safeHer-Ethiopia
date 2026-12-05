@@ -41,8 +41,12 @@ async function main(): Promise<void> {
   void purge();
   setInterval(() => void purge(), 3_600_000).unref();
 
-  const server = app.listen(env.PORT, env.HOST, () => {
-    logger.info(`SafeHer API listening on http://${env.HOST}:${env.PORT} (${env.NODE_ENV})`);
+  const onRender = Boolean(process.env["RENDER"] || process.env["RENDER_SERVICE_ID"]);
+  const isLoopback = env.HOST === "127.0.0.1" || env.HOST === "localhost" || env.HOST === "::1";
+  const listenHost = (onRender || env.NODE_ENV === "production") && isLoopback ? "0.0.0.0" : env.HOST;
+
+  const server = app.listen(env.PORT, listenHost, () => {
+    logger.info(`SafeHer API listening on http://${listenHost}:${env.PORT} (${env.NODE_ENV})`);
   });
 
   let shuttingDown = false;
